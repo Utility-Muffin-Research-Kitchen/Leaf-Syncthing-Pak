@@ -31,6 +31,8 @@ jobs:
               output.write(f"contracts_commit={lock['contracts_commit']}\n")
               output.write(f"go_version={lock['go_version']}\n")
               output.write(f"toolchain={lock['mlp1_toolchain_image']}\n")
+              output.write(f"xylem_catastrophe_commit={lock['xylem_catastrophe_commit']}\n")
+              output.write(f"xylem_toolchain={lock['xylem_toolchain_image']}\n")
           PY
 
       - name: Check out the pinned service contracts
@@ -47,6 +49,13 @@ jobs:
           repository: Utility-Muffin-Research-Kitchen/Catastrophe
           ref: ${{ steps.release-lock.outputs.catastrophe_commit }}
           path: Catastrophe
+
+      - name: Check out pinned Xylem Catastrophe
+        uses: actions/checkout@v4
+        with:
+          repository: Utility-Muffin-Research-Kitchen/Catastrophe
+          ref: ${{ steps.release-lock.outputs.xylem_catastrophe_commit }}
+          path: Catastrophe-xylem
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -71,7 +80,20 @@ jobs:
         run: |
           make package-mlp1
           python3 scripts/release-package-check.py \
-            --kind real --archive build/mlp1/Syncthing.mlp1.pak.zip
+            --kind real --platform mlp1 --archive build/mlp1/Syncthing.mlp1.pak.zip
           make package-floor-mlp1
           python3 scripts/release-package-check.py \
-            --kind floor --archive build/mlp1/floor/Syncthing.mlp1.pak.zip
+            --kind floor --platform mlp1 --archive build/mlp1/floor/Syncthing.mlp1.pak.zip
+
+      - name: Build and verify Xylem packages
+        working-directory: Leaf-Syncthing-Pak
+        env:
+          XYLEM_IMAGE: ${{ steps.release-lock.outputs.xylem_toolchain }}
+          XYLEM_CATASTROPHE_DIR: ${{ github.workspace }}/Catastrophe-xylem
+        run: |
+          make package-platform PLATFORM=mlp1-xylem
+          python3 scripts/release-package-check.py \
+            --kind real --platform mlp1-xylem --archive dist/Syncthing.mlp1-xylem.pak.zip
+          make package-platform PLATFORM=rgdsplus-xylem
+          python3 scripts/release-package-check.py \
+            --kind real --platform rgdsplus-xylem --archive dist/Syncthing.rgdsplus-xylem.pak.zip

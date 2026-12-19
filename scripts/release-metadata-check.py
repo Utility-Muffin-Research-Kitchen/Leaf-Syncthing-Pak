@@ -10,6 +10,9 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+DIGEST_IMAGE_RE = re.compile(r"^[^@\s]+@sha256:[0-9a-f]{64}$")
+XYLEM_PLATFORMS = ("mlp1-xylem", "rgdsplus-xylem")
 
 
 def load(path: Path) -> dict:
@@ -32,6 +35,16 @@ def main() -> None:
             tuple(map(int, lock["pak_version"].split("."))),
             "floor_version must be older than pak_version")
     require(lock.get("go_version") == "1.22.12", "unexpected Go release toolchain")
+    require(
+        isinstance(lock.get("xylem_catastrophe_commit"), str)
+        and COMMIT_RE.fullmatch(lock["xylem_catastrophe_commit"]) is not None,
+        "xylem_catastrophe_commit must be a 40-character git commit hash",
+    )
+    require(
+        isinstance(lock.get("xylem_toolchain_image"), str)
+        and DIGEST_IMAGE_RE.fullmatch(lock["xylem_toolchain_image"]) is not None,
+        "xylem_toolchain_image must be pinned by sha256 digest",
+    )
 
     upstream_path = ROOT / lock.get("upstream_lock", "")
     require(upstream_path.parent == ROOT / "upstream" and upstream_path.is_file(),
@@ -53,8 +66,9 @@ def main() -> None:
     catalog = load(ROOT / "pakrat.json")
     require(catalog.get("id") == manifest["id"], "Pak Rat id mismatch")
     packages = catalog.get("leaf", {}).get("packages", [])
-    require(isinstance(packages, list) and len(packages) == 1,
-            "Pak Rat metadata must have exactly one package")
+    expected_platforms = ("mlp1", *XYLEM_PLATFORMS)
+    require(isinstance(packages, list) and len(packages) == len(expected_platforms),
+            f"Pak Rat metadata must have exactly {len(expected_platforms)} packages")
     package = packages[0]
     require(package.get("platform") == "mlp1", "Pak Rat platform mismatch")
     require(package.get("version") == lock["pak_version"],
@@ -68,6 +82,26 @@ def main() -> None:
     require(package.get("build_command") ==
             ["make", "package-platform", "PLATFORM=mlp1"],
             "Pak Rat build command mismatch")
+
+    for index, platform in enumerate(XYLEM_PLATFORMS, start=1):
+        entry = packages[index]
+        require(entry.get("platform") == platform,
+                f"Pak Rat platform mismatch at index {index}")
+        require(entry.get("version") == lock["pak_version"],
+                f"Pak Rat version for {platform} does not match release-lock")
+        require("min_leaf_version" not in entry,
+                f"Pak Rat {platform} entry should not set min_leaf_version")
+        require(entry.get("artifact_name") == f"Syncthing.{platform}.pak.zip",
+                f"unexpected Pak Rat artifact name for {platform}")
+        require(entry.get("install_name") == "Syncthing.pak",
+                f"unexpected Pak Rat install name for {platform}")
+        require(entry.get("runtime_manifest_path") == "pak.json",
+                f"unexpected Pak Rat runtime_manifest_path for {platform}")
+        require(entry.get("package_dir") == f"build/{platform}/package/Syncthing.pak",
+                f"unexpected Pak Rat package_dir for {platform}")
+        require(entry.get("build_command") ==
+                ["make", "package-platform", f"PLATFORM={platform}"],
+                f"Pak Rat build command mismatch for {platform}")
 
     floor_template = load(ROOT / "floor" / "pak.json.in")
     require(floor_template.get("pak_version") == "@PAK_VERSION@",
