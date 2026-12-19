@@ -74,6 +74,8 @@ ui-mlp1:
 		make -f ports/mlp1/Makefile BUILD_DIR=build/mlp1 CATASTROPHE_DIR=/workspace/Catastrophe
 
 ui-mlp1-xylem: $(XYLEM_CAT_READY)
+	@# made here, not by the container, which on Linux would own it as root
+	@mkdir -p build/mlp1-xylem
 	docker run --rm \
 		-v "$(CURDIR):/src" \
 		-v "$(XYLEM_CATASTROPHE_DIR):/catastrophe:ro" \
@@ -82,6 +84,8 @@ ui-mlp1-xylem: $(XYLEM_CAT_READY)
 		bash -ec 'make -f ports/mlp1/Makefile BUILD_DIR=build/mlp1-xylem CATASTROPHE_DIR=/catastrophe PLATFORM_DEFINE=PLATFORM_MLP1 EXTRA_LDFLAGS=-pthread'
 
 ui-rgdsplus-xylem: $(XYLEM_CAT_READY)
+	@# made here, not by the container, which on Linux would own it as root
+	@mkdir -p build/rgdsplus-xylem
 	docker run --rm \
 		-v "$(CURDIR):/src" \
 		-v "$(XYLEM_CATASTROPHE_DIR):/catastrophe:ro" \
