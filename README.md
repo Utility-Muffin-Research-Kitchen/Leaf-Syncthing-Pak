@@ -11,13 +11,16 @@ Jawaka service-pak mutation contract, B4b supplied the compatibility floor and
 catalog proof, and B4c completed standard multi-device setup and safe pre-play
 checks.
 
-The first production Pak is `0.1.0`, gated to Leaf `0.10.0`. Older Leaf versions
-receive the inert `0.0.1` compatibility notice. `release-lock.json` is the
-version and build-input authority; `make release-metadata-check` rejects drift
-in the runtime or Pak Rat metadata. No tag, release, or catalog publication is
-automatic from source changes.
+The first production Pak is `0.1.0`, gated to Leaf `0.10.0` on stock MLP1. Older
+Leaf versions receive the inert `0.0.1` compatibility notice. Leaf 1.0 on Xylem
+uses the `mlp1-xylem` (Miniloong Pocket 1) and `rgdsplus-xylem` (RG DS Plus)
+packages. `release-lock.json` is the version and build-input authority;
+`make release-metadata-check` rejects drift in the runtime or Pak Rat metadata.
+No tag, release, or catalog publication is automatic from source changes.
 
 ## Build and test
+
+Build and verify the stock `mlp1` package:
 
 ```sh
 make verify-upstream
@@ -28,8 +31,25 @@ make controller-mlp1
 make ui-mlp1
 make package-mlp1
 python3 scripts/release-package-check.py \
-  --kind real --archive build/mlp1/Syncthing.mlp1.pak.zip
+  --kind real --platform mlp1 --archive build/mlp1/Syncthing.mlp1.pak.zip
 ```
+
+Build the Xylem packages for Leaf 1.0, or build all three platforms into `dist/`
+with SHA-256 sums:
+
+```sh
+make package-platform PLATFORM=mlp1-xylem
+make package-platform PLATFORM=rgdsplus-xylem
+python3 scripts/release-package-check.py \
+  --kind real --platform mlp1-xylem --archive dist/Syncthing.mlp1-xylem.pak.zip
+python3 scripts/release-package-check.py \
+  --kind real --platform rgdsplus-xylem --archive dist/Syncthing.rgdsplus-xylem.pak.zip
+make dist-pakrat
+```
+
+The Xylem builds fetch the pinned Catastrophe commit into `build/deps/` unless
+you set `XYLEM_CATASTROPHE_DIR`, and use the digest-pinned `XYLEM_IMAGE`
+toolchain container. You can override either variable on the `make` command line.
 
 Build and verify the inert compatibility floor separately:
 
@@ -86,11 +106,12 @@ is real-then-floor in descending order.
 To try a build on a unit, stage it over SSH from the sibling `Leaf` checkout:
 
 ```sh
-make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/Syncthing.pak"
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1-xylem/package/Syncthing.pak"
 ```
 
-That stages to an MLP1 at `10.61.0.1`. Leaf's README lists the other options,
-such as `XYLEM_HOST` and the SSH key.
+That stages to an MLP1 at `10.61.0.1`. For an RG DS Plus, stage
+`build/rgdsplus-xylem/package/Syncthing.pak` and add `XYLEM_PLATFORM=rgdsplus`.
+Leaf's README lists the other options, such as `XYLEM_HOST` and the SSH key.
 
 An uncached package build downloads the locked Syncthing release archive, signed
 checksums, source offer and detached signature, and release key. Verification

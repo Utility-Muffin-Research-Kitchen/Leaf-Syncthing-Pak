@@ -7,5 +7,7 @@
   "catastrophe_commit": "b142403d2c666dab4851d5f8d44002474f016b56",
   "contracts_commit": "5ab17d82c122b481f15c835e6ff9a21829d45aa9",
   "go_version": "1.22.12",
-  "mlp1_toolchain_image": "ghcr.io/utility-muffin-research-kitchen/mlp1-toolchain@sha256:66aac16fb8b07e663c9b4d66970f272df195a6eba98dfad8286eabbaa617faf9"
+  "mlp1_toolchain_image": "ghcr.io/utility-muffin-research-kitchen/mlp1-toolchain@sha256:66aac16fb8b07e663c9b4d66970f272df195a6eba98dfad8286eabbaa617faf9",
+  "xylem_catastrophe_commit": "ecc90d27c0e1552dbb08b477fbbb658441b4e21f",
+  "xylem_toolchain_image": "ghcr.io/utility-muffin-research-kitchen/xylem-toolchain@sha256:060271ce8aa5d90043ed1b753da5c76e459d2fbd28628a4bfa96e0ae7eff40e7"
 }

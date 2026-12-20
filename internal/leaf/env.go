@@ -46,7 +46,7 @@ func loadEnvironment(getenv getenvFunc) (Environment, error) {
 	}
 
 	platform := value("PLATFORM", DefaultPlatform)
-	if platform != DefaultPlatform {
+	if !isSupportedPlatform(platform) {
 		return Environment{}, fmt.Errorf("unsupported Leaf platform %q", platform)
 	}
 	primary := cleanPath(value("SDCARD_PATH", defaultPrimaryRoot))
@@ -82,6 +82,11 @@ func loadEnvironment(getenv getenvFunc) (Environment, error) {
 		Sources:            sources,
 		SourcePathsV2:      sourcePathsV2,
 	}, nil
+}
+
+// isSupportedPlatform lists the boards Leaf runs on. Both use the same paths.
+func isSupportedPlatform(platform string) bool {
+	return platform == "mlp1" || platform == "rgdsplus"
 }
 
 func (e Environment) StateDir() string {

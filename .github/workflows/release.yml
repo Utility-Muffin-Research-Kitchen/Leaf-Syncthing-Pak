@@ -34,7 +34,8 @@ jobs:
           lock = json.load(open("release-lock.json", encoding="utf-8"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               for key in ("pak_version", "floor_version", "min_leaf_version", "go_version",
-                          "catastrophe_commit", "contracts_commit", "mlp1_toolchain_image"):
+                          "catastrophe_commit", "contracts_commit", "mlp1_toolchain_image",
+                          "xylem_catastrophe_commit", "xylem_toolchain_image"):
                   output.write(f"{key}={lock[key]}\n")
           PY
 
@@ -44,6 +45,13 @@ jobs:
           repository: Utility-Muffin-Research-Kitchen/Catastrophe
           ref: ${{ steps.release-lock.outputs.catastrophe_commit }}
           path: Catastrophe
+
+      - name: Check out pinned Xylem Catastrophe
+        uses: actions/checkout@v4
+        with:
+          repository: Utility-Muffin-Research-Kitchen/Catastrophe
+          ref: ${{ steps.release-lock.outputs.xylem_catastrophe_commit }}
+          path: Catastrophe-xylem
 
       - name: Check out pinned service contracts
         uses: actions/checkout@v4
@@ -85,20 +93,28 @@ jobs:
           go vet ./...
           go test -race ./internal/controller ./internal/syncthing ./internal/gateway
 
-      - name: Build exact MLP1 package
+      - name: Build exact release packages
         working-directory: Leaf-Syncthing-Pak
         env:
           MLP1_TOOLCHAIN_IMAGE: ${{ steps.release-lock.outputs.mlp1_toolchain_image }}
+          XYLEM_IMAGE: ${{ steps.release-lock.outputs.xylem_toolchain_image }}
+          XYLEM_CATASTROPHE_DIR: ${{ github.workspace }}/Catastrophe-xylem
         run: |
           if [ "$kind" = floor ]; then
             make package-floor-mlp1
-            artifact=build/mlp1/floor/Syncthing.mlp1.pak.zip
+            python3 scripts/release-package-check.py \
+              --kind floor --platform mlp1 --archive build/mlp1/floor/Syncthing.mlp1.pak.zip
           else
             make package-mlp1
-            artifact=build/mlp1/Syncthing.mlp1.pak.zip
+            python3 scripts/release-package-check.py \
+              --kind real --platform mlp1 --archive build/mlp1/Syncthing.mlp1.pak.zip
+            make package-platform PLATFORM=mlp1-xylem
+            python3 scripts/release-package-check.py \
+              --kind real --platform mlp1-xylem --archive dist/Syncthing.mlp1-xylem.pak.zip
+            make package-platform PLATFORM=rgdsplus-xylem
+            python3 scripts/release-package-check.py \
+              --kind real --platform rgdsplus-xylem --archive dist/Syncthing.rgdsplus-xylem.pak.zip
           fi
-          python3 scripts/release-package-check.py --kind "$kind" --archive "$artifact"
-          printf 'artifact=%s\n' "$artifact" >>"$GITHUB_ENV"
 
       - name: Create draft release
         working-directory: Leaf-Syncthing-Pak
@@ -107,19 +123,28 @@ jobs:
         run: |
           checksum_file=build/mlp1/SHA256SUMS
           notes=build/mlp1/release-notes.md
-          (cd "$(dirname "$artifact")" && sha256sum "$(basename "$artifact")") \
-            >"$checksum_file"
+          if [ "$kind" = floor ]; then
+            artifacts=(build/mlp1/floor/Syncthing.mlp1.pak.zip)
+            title="Syncthing compatibility notice $GITHUB_REF_NAME"
+          else
+            artifacts=(
+              build/mlp1/Syncthing.mlp1.pak.zip
+              dist/Syncthing.mlp1-xylem.pak.zip
+              dist/Syncthing.rgdsplus-xylem.pak.zip
+            )
+            title="Syncthing for Leaf $GITHUB_REF_NAME"
+          fi
+          : >"$checksum_file"
+          for file in "${artifacts[@]}"; do
+            (cd "$(dirname "$file")" && sha256sum "$(basename "$file")") \
+              >>"$checksum_file"
+          done
           cp "docs/release-notes-$GITHUB_REF_NAME.md" "$notes"
           printf '\n## SHA-256\n\n```\n' >>"$notes"
           cat "$checksum_file" >>"$notes"
           printf '```\n' >>"$notes"
-          if [ "$kind" = floor ]; then
-            title="Syncthing compatibility notice $GITHUB_REF_NAME"
-          else
-            title="Syncthing for Leaf $GITHUB_REF_NAME"
-          fi
           gh release create "$GITHUB_REF_NAME" \
-            "$artifact" \
+            "${artifacts[@]}" \
             "$checksum_file" \
             --repo "$GITHUB_REPOSITORY" \
             --draft \
