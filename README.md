@@ -83,12 +83,14 @@ is real-then-floor in descending order.
 
 ## Staging and licensing
 
-Leaf can stage the package only through its explicit optional-app path:
+To try a build on a unit, stage it over SSH from the sibling `Leaf` checkout:
 
 ```sh
-make -C ../Leaf stage-app APP=Leaf-Syncthing-Pak DEVICE=mlp1 \
-  REMOTE_SDCARD_PATH=/the/intended/card
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/Syncthing.pak"
 ```
+
+That stages to an MLP1 at `10.61.0.1`. Leaf's README lists the other options,
+such as `XYLEM_HOST` and the SSH key.
 
 An uncached package build downloads the locked Syncthing release archive, signed
 checksums, source offer and detached signature, and release key. Verification
