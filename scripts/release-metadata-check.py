@@ -66,24 +66,11 @@ def main() -> None:
     catalog = load(ROOT / "pakrat.json")
     require(catalog.get("id") == manifest["id"], "Pak Rat id mismatch")
     packages = catalog.get("leaf", {}).get("packages", [])
-    expected_platforms = ("mlp1", *XYLEM_PLATFORMS)
-    require(isinstance(packages, list) and len(packages) == len(expected_platforms),
-            f"Pak Rat metadata must have exactly {len(expected_platforms)} packages")
-    package = packages[0]
-    require(package.get("platform") == "mlp1", "Pak Rat platform mismatch")
-    require(package.get("version") == lock["pak_version"],
-            "Pak Rat version does not match release-lock")
-    require(package.get("min_leaf_version") == lock["min_leaf_version"],
-            "Pak Rat minimum does not match release-lock")
-    require(package.get("artifact_name") == "Syncthing.mlp1.pak.zip",
-            "unexpected Pak Rat artifact name")
-    require(package.get("install_name") == "Syncthing.pak",
-            "unexpected Pak Rat install name")
-    require(package.get("build_command") ==
-            ["make", "package-platform", "PLATFORM=mlp1"],
-            "Pak Rat build command mismatch")
+    # The stock mlp1 package is no longer released.
+    require(isinstance(packages, list) and len(packages) == len(XYLEM_PLATFORMS),
+            f"Pak Rat metadata must have exactly {len(XYLEM_PLATFORMS)} packages")
 
-    for index, platform in enumerate(XYLEM_PLATFORMS, start=1):
+    for index, platform in enumerate(XYLEM_PLATFORMS):
         entry = packages[index]
         require(entry.get("platform") == platform,
                 f"Pak Rat platform mismatch at index {index}")

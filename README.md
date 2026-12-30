@@ -12,8 +12,8 @@ catalog proof, and B4c completed standard multi-device setup and safe pre-play
 checks.
 
 The first production Pak is `0.1.0`, gated to Leaf `0.10.0` on stock MLP1. Older
-Leaf versions receive the inert `0.0.1` compatibility notice. Leaf 1.0 on Xylem
-uses the `mlp1-xylem` (Miniloong Pocket 1) and `rgdsplus-xylem` (RG DS Plus)
+Leaf versions receive the inert `0.0.1` compatibility notice. `0.1.1` is the last
+version for stock MLP1: Leaf 0.14 gets no more updates. Leaf 1.0 on Xylem uses the `mlp1-xylem` (Miniloong Pocket 1) and `rgdsplus-xylem` (RG DS Plus)
 packages. `release-lock.json` is the version and build-input authority;
 `make release-metadata-check` rejects drift in the runtime or Pak Rat metadata.
 No tag, release, or catalog publication is automatic from source changes.
@@ -34,8 +34,8 @@ python3 scripts/release-package-check.py \
   --kind real --platform mlp1 --archive build/mlp1/Syncthing.mlp1.pak.zip
 ```
 
-Build the Xylem packages for Leaf 1.0, or build all three platforms into `dist/`
-with SHA-256 sums:
+Build the Xylem packages for Leaf 1.0. `make dist-pakrat` builds both, as a
+release publishes them, and prints their SHA-256 sums:
 
 ```sh
 make package-platform PLATFORM=mlp1-xylem

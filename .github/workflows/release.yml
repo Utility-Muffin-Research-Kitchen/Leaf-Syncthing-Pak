@@ -105,9 +105,6 @@ jobs:
             python3 scripts/release-package-check.py \
               --kind floor --platform mlp1 --archive build/mlp1/floor/Syncthing.mlp1.pak.zip
           else
-            make package-mlp1
-            python3 scripts/release-package-check.py \
-              --kind real --platform mlp1 --archive build/mlp1/Syncthing.mlp1.pak.zip
             make package-platform PLATFORM=mlp1-xylem
             python3 scripts/release-package-check.py \
               --kind real --platform mlp1-xylem --archive dist/Syncthing.mlp1-xylem.pak.zip
@@ -121,14 +118,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          checksum_file=build/mlp1/SHA256SUMS
-          notes=build/mlp1/release-notes.md
+          mkdir -p dist
+          checksum_file=dist/SHA256SUMS
+          notes=dist/release-notes.md
           if [ "$kind" = floor ]; then
             artifacts=(build/mlp1/floor/Syncthing.mlp1.pak.zip)
             title="Syncthing compatibility notice $GITHUB_REF_NAME"
           else
             artifacts=(
-              build/mlp1/Syncthing.mlp1.pak.zip
               dist/Syncthing.mlp1-xylem.pak.zip
               dist/Syncthing.rgdsplus-xylem.pak.zip
             )
