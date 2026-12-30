@@ -121,11 +121,9 @@ package-floor-mlp1: ui-mlp1
 		--pak-version "$(FLOOR_PAK_VERSION)" \
 		--min-leaf-version "$(MIN_LEAF_VERSION)"
 
-dist-pakrat: package-mlp1 package-mlp1-xylem package-rgdsplus-xylem
-	@mkdir -p dist
-	@cp build/mlp1/Syncthing.mlp1.pak.zip dist/Syncthing.mlp1.pak.zip
+# What a release publishes. The stock package is no longer released.
+dist-pakrat: package-mlp1-xylem package-rgdsplus-xylem
 	@$(PYTHON) -c 'import hashlib, pathlib, sys; [print(f"{hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()}  {p}") for p in sys.argv[1:]]' \
-		dist/Syncthing.mlp1.pak.zip \
 		dist/Syncthing.mlp1-xylem.pak.zip \
 		dist/Syncthing.rgdsplus-xylem.pak.zip
 
