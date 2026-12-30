@@ -11,7 +11,7 @@
     "packages": [
       {
         "platform": "mlp1",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "min_leaf_version": "0.10.0",
         "artifact_name": "Syncthing.mlp1.pak.zip",
         "install_name": "Syncthing.pak",
@@ -21,7 +21,7 @@
       },
       {
         "platform": "mlp1-xylem",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "artifact_name": "Syncthing.mlp1-xylem.pak.zip",
         "install_name": "Syncthing.pak",
         "runtime_manifest_path": "pak.json",
@@ -30,7 +30,7 @@
       },
       {
         "platform": "rgdsplus-xylem",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "artifact_name": "Syncthing.rgdsplus-xylem.pak.zip",
         "install_name": "Syncthing.pak",
         "runtime_manifest_path": "pak.json",
